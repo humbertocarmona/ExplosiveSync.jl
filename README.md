@@ -48,3 +48,7 @@ What is checked against independent results:
   for uniform degrees, normalized;
 - the hysteresis measures on synthetic loops; reproducibility of a seeded realization; CSV output;
   `run_missing` skips what is already written; `read_table` and `select_rows` read it back.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
