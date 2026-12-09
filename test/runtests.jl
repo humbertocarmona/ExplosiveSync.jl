@@ -139,7 +139,16 @@ end
     sw2 = SweepResult(λ, up, up, up, up, nothing, nothing)
     @test hysteresis(sw2).Δλ == 0 && hysteresis(sw2).area == 0
     sw3 = SweepResult(λ, zeros(11), zeros(11), zeros(11), zeros(11), nothing, nothing)
-    @test isnan(hysteresis(sw3).λ_I)
+    @test isnan(hysteresis(sw3).λ_I) && isnan(hysteresis(sw3).λ_D)
+    # forward never synchronizes inside the window; the backward sweep starts incoherent at
+    # λmax and jumps one step later: λ_I is censored (NaN), λ_D is still the lower end
+    dn4 = [0, 0, 0, 0.7, 0.75, 0.78, 0.8, 0.85, 0.9, 0.92, 0.05]
+    sw4 = SweepResult(λ, zeros(11), dn4, zeros(11), dn4, nothing, nothing)
+    h4 = hysteresis(sw4)
+    @test isnan(h4.λ_I) && h4.λ_D ≈ 0.3 && isnan(h4.Δλ)
+    # synchronized over the whole backward sweep
+    sw5 = SweepResult(λ, up, fill(0.9, 11), up, fill(0.9, 11), nothing, nothing)
+    @test hysteresis(sw5).λ_D == 0.0
 end
 
 @testset "annealed theory" begin
